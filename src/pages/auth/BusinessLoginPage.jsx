@@ -76,7 +76,7 @@ const BusinessLoginPage = () => {
           </button>
         </form>
 
-        <div className="back-to-home">
+        {/* <div className="back-to-home">
           <button
             type="button"
             onClick={() => navigate("/")}
@@ -84,7 +84,7 @@ const BusinessLoginPage = () => {
           >
             ← 첫화면으로 돌아가기
           </button>
-        </div>
+        </div> */}
       </div>
     </div>
   );

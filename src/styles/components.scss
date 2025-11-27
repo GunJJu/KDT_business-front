@@ -417,18 +417,6 @@
 
 // 반응형
 @media (max-width: 768px) {
-  .admin-layout {
-    .admin-sidebar {
-      width: 100%;
-      position: relative;
-      height: auto;
-    }
-
-    .admin-main {
-      margin-left: 0;
-    }
-  }
-
   .stats-cards {
     grid-template-columns: 1fr;
   }

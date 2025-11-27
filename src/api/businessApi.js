@@ -1,3 +1,6 @@
+// API 선택 로직: 환경 변수에 따라 실제 API 또는 목업 API 사용
+// USE_MOCK_API=true면 목업만 사용, false면 실제 API 우선 사용 (실패 시 목업 fallback)
+
 import {
   mockBusinessUser,
   mockBusinessDashboardStats,
@@ -9,6 +12,22 @@ import {
   mockInventory,
 } from "./mockData";
 
+// 실제 백엔드 API import
+import {
+  realBusinessAuthApi,
+  realBusinessDashboardApi,
+  realBusinessHotelApi,
+  realBusinessRoomApi,
+  realBusinessReservationApi,
+  realBusinessReviewApi,
+  realBusinessStatsApi,
+  realBusinessSettlementApi,
+} from "./realBusinessApi";
+
+// 환경 변수 확인
+const USE_MOCK_API = import.meta.env.VITE_USE_MOCK_API === "true";
+const USE_MOCK_FALLBACK = import.meta.env.VITE_USE_MOCK_FALLBACK !== "false"; // 기본값: true
+
 // API 지연 시뮬레이션
 const delay = (ms = 500) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -17,8 +36,29 @@ const createResponse = (data) => {
   return Promise.resolve(data);
 };
 
+// API 호출 래퍼: 실제 API를 우선 호출하고 실패하면 목업 사용
+const apiCall = async (realApiCall, mockApiCall) => {
+  // 목업만 사용하도록 설정된 경우
+  if (USE_MOCK_API) {
+    return mockApiCall();
+  }
+
+  // 실제 API 우선 사용
+  try {
+    return await realApiCall();
+  } catch (error) {
+    // 실제 API 실패 시 목업 사용 (fallback 활성화된 경우)
+    if (USE_MOCK_FALLBACK) {
+      console.warn("백엔드 API 호출 실패, 목업 데이터 사용:", error.message);
+      return mockApiCall();
+    }
+    // fallback 비활성화된 경우 에러 그대로 전달
+    throw error;
+  }
+};
+
 // Mock 사업자 인증 API
-export const businessAuthApi = {
+const mockBusinessAuthApi = {
   login: async (credentials) => {
     await delay();
 
@@ -54,16 +94,57 @@ export const businessAuthApi = {
   },
 };
 
+// 실제 API와 목업 API를 결합한 사업자 인증 API
+export const businessAuthApi = {
+  login: async (credentials) => {
+    return apiCall(
+      () => realBusinessAuthApi.login(credentials),
+      () => mockBusinessAuthApi.login(credentials)
+    );
+  },
+
+  logout: async () => {
+    return apiCall(
+      () => realBusinessAuthApi.logout(),
+      () => mockBusinessAuthApi.logout()
+    );
+  },
+
+  getMyInfo: async () => {
+    return apiCall(
+      () => realBusinessAuthApi.getMyInfo(),
+      () => mockBusinessAuthApi.getMyInfo()
+    );
+  },
+
+  applyBusiness: async (data) => {
+    return apiCall(
+      () => realBusinessAuthApi.applyBusiness(data),
+      () => mockBusinessAuthApi.applyBusiness(data)
+    );
+  },
+};
+
 // Mock 사업자 대시보드 API
-export const businessDashboardApi = {
+const mockBusinessDashboardApi = {
   getDashboardStats: async () => {
     await delay();
     return createResponse(mockBusinessDashboardStats);
   },
 };
 
+// 실제 API와 목업 API를 결합한 사업자 대시보드 API
+export const businessDashboardApi = {
+  getDashboardStats: async () => {
+    return apiCall(
+      () => realBusinessDashboardApi.getDashboardStats(),
+      () => mockBusinessDashboardApi.getDashboardStats()
+    );
+  },
+};
+
 // Mock 사업자 호텔 API
-export const businessHotelApi = {
+const mockBusinessHotelApi = {
   getHotels: async (params = {}) => {
     await delay();
     let hotels = [...mockBusinessHotels];
@@ -118,8 +199,46 @@ export const businessHotelApi = {
   },
 };
 
+// 실제 API와 목업 API를 결합한 사업자 호텔 API
+export const businessHotelApi = {
+  getHotels: async (params = {}) => {
+    return apiCall(
+      () => realBusinessHotelApi.getHotels(params),
+      () => mockBusinessHotelApi.getHotels(params)
+    );
+  },
+
+  getHotelById: async (hotelId) => {
+    return apiCall(
+      () => realBusinessHotelApi.getHotelById(hotelId),
+      () => mockBusinessHotelApi.getHotelById(hotelId)
+    );
+  },
+
+  createHotel: async (data) => {
+    return apiCall(
+      () => realBusinessHotelApi.createHotel(data),
+      () => mockBusinessHotelApi.createHotel(data)
+    );
+  },
+
+  updateHotel: async (hotelId, data) => {
+    return apiCall(
+      () => realBusinessHotelApi.updateHotel(hotelId, data),
+      () => mockBusinessHotelApi.updateHotel(hotelId, data)
+    );
+  },
+
+  deleteHotel: async (hotelId) => {
+    return apiCall(
+      () => realBusinessHotelApi.deleteHotel(hotelId),
+      () => mockBusinessHotelApi.deleteHotel(hotelId)
+    );
+  },
+};
+
 // Mock 사업자 객실 API
-export const businessRoomApi = {
+const mockBusinessRoomApi = {
   getRooms: async (hotelId, params = {}) => {
     await delay();
     const rooms = mockRooms.filter((r) => r.hotelId === hotelId);
@@ -200,8 +319,74 @@ export const businessRoomApi = {
   },
 };
 
+// 실제 API와 목업 API를 결합한 사업자 객실 API
+export const businessRoomApi = {
+  getRooms: async (hotelId, params = {}) => {
+    return apiCall(
+      () => realBusinessRoomApi.getRooms(hotelId, params),
+      () => mockBusinessRoomApi.getRooms(hotelId, params)
+    );
+  },
+
+  getRoomById: async (roomId) => {
+    return apiCall(
+      () => realBusinessRoomApi.getRoomById(roomId),
+      () => mockBusinessRoomApi.getRoomById(roomId)
+    );
+  },
+
+  createRoom: async (hotelId, data) => {
+    return apiCall(
+      () => realBusinessRoomApi.createRoom(hotelId, data),
+      () => mockBusinessRoomApi.createRoom(hotelId, data)
+    );
+  },
+
+  updateRoom: async (roomId, data) => {
+    return apiCall(
+      () => realBusinessRoomApi.updateRoom(roomId, data),
+      () => mockBusinessRoomApi.updateRoom(roomId, data)
+    );
+  },
+
+  deleteRoom: async (roomId) => {
+    return apiCall(
+      () => realBusinessRoomApi.deleteRoom(roomId),
+      () => mockBusinessRoomApi.deleteRoom(roomId)
+    );
+  },
+
+  getPricePolicies: async (roomId) => {
+    return apiCall(
+      () => realBusinessRoomApi.getPricePolicies(roomId),
+      () => mockBusinessRoomApi.getPricePolicies(roomId)
+    );
+  },
+
+  setPricePolicy: async (roomId, data) => {
+    return apiCall(
+      () => realBusinessRoomApi.setPricePolicy(roomId, data),
+      () => mockBusinessRoomApi.setPricePolicy(roomId, data)
+    );
+  },
+
+  getInventory: async (roomId, params = {}) => {
+    return apiCall(
+      () => realBusinessRoomApi.getInventory(roomId, params),
+      () => mockBusinessRoomApi.getInventory(roomId, params)
+    );
+  },
+
+  updateInventory: async (roomId, date, data) => {
+    return apiCall(
+      () => realBusinessRoomApi.updateInventory(roomId, date, data),
+      () => mockBusinessRoomApi.updateInventory(roomId, date, data)
+    );
+  },
+};
+
 // Mock 사업자 예약 API
-export const businessReservationApi = {
+const mockBusinessReservationApi = {
   getReservations: async (params = {}) => {
     await delay();
     let reservations = [...mockBusinessReservations];
@@ -248,8 +433,39 @@ export const businessReservationApi = {
   },
 };
 
+// 실제 API와 목업 API를 결합한 사업자 예약 API
+export const businessReservationApi = {
+  getReservations: async (params = {}) => {
+    return apiCall(
+      () => realBusinessReservationApi.getReservations(params),
+      () => mockBusinessReservationApi.getReservations(params)
+    );
+  },
+
+  getReservationById: async (reservationId) => {
+    return apiCall(
+      () => realBusinessReservationApi.getReservationById(reservationId),
+      () => mockBusinessReservationApi.getReservationById(reservationId)
+    );
+  },
+
+  updateReservationStatus: async (reservationId, status) => {
+    return apiCall(
+      () => realBusinessReservationApi.updateReservationStatus(reservationId, status),
+      () => mockBusinessReservationApi.updateReservationStatus(reservationId, status)
+    );
+  },
+
+  cancelReservation: async (reservationId, reason) => {
+    return apiCall(
+      () => realBusinessReservationApi.cancelReservation(reservationId, reason),
+      () => mockBusinessReservationApi.cancelReservation(reservationId, reason)
+    );
+  },
+};
+
 // Mock 사업자 리뷰 API
-export const businessReviewApi = {
+const mockBusinessReviewApi = {
   getReviews: async (params = {}) => {
     await delay();
     let reviews = [...mockBusinessReviews];
@@ -292,8 +508,39 @@ export const businessReviewApi = {
   },
 };
 
+// 실제 API와 목업 API를 결합한 사업자 리뷰 API
+export const businessReviewApi = {
+  getReviews: async (params = {}) => {
+    return apiCall(
+      () => realBusinessReviewApi.getReviews(params),
+      () => mockBusinessReviewApi.getReviews(params)
+    );
+  },
+
+  getReviewById: async (reviewId) => {
+    return apiCall(
+      () => realBusinessReviewApi.getReviewById(reviewId),
+      () => mockBusinessReviewApi.getReviewById(reviewId)
+    );
+  },
+
+  replyToReview: async (reviewId, replyContent) => {
+    return apiCall(
+      () => realBusinessReviewApi.replyToReview(reviewId, replyContent),
+      () => mockBusinessReviewApi.replyToReview(reviewId, replyContent)
+    );
+  },
+
+  reportReview: async (reviewId, reason, content) => {
+    return apiCall(
+      () => realBusinessReviewApi.reportReview(reviewId, reason, content),
+      () => mockBusinessReviewApi.reportReview(reviewId, reason, content)
+    );
+  },
+};
+
 // Mock 사업자 통계 API
-export const businessStatsApi = {
+const mockBusinessStatsApi = {
   getStatistics: async (params = {}) => {
     await delay();
     return createResponse({
@@ -324,8 +571,25 @@ export const businessStatsApi = {
   },
 };
 
+// 실제 API와 목업 API를 결합한 사업자 통계 API
+export const businessStatsApi = {
+  getStatistics: async (params = {}) => {
+    return apiCall(
+      () => realBusinessStatsApi.getStatistics(params),
+      () => mockBusinessStatsApi.getStatistics(params)
+    );
+  },
+
+  getRevenueChart: async (params = {}) => {
+    return apiCall(
+      () => realBusinessStatsApi.getRevenueChart(params),
+      () => mockBusinessStatsApi.getRevenueChart(params)
+    );
+  },
+};
+
 // Mock 사업자 정산 API
-export const businessSettlementApi = {
+const mockBusinessSettlementApi = {
   getSettlements: async (params = {}) => {
     await delay();
     return createResponse({
@@ -370,3 +634,19 @@ export const businessSettlementApi = {
   },
 };
 
+// 실제 API와 목업 API를 결합한 사업자 정산 API
+export const businessSettlementApi = {
+  getSettlements: async (params = {}) => {
+    return apiCall(
+      () => realBusinessSettlementApi.getSettlements(params),
+      () => mockBusinessSettlementApi.getSettlements(params)
+    );
+  },
+
+  getSettlementById: async (settlementId) => {
+    return apiCall(
+      () => realBusinessSettlementApi.getSettlementById(settlementId),
+      () => mockBusinessSettlementApi.getSettlementById(settlementId)
+    );
+  },
+};
