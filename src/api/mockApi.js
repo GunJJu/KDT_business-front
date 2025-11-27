@@ -1,4 +1,4 @@
-import { mockAdminUser, mockDashboardStats } from "./mockData";
+import { mockDashboardStats } from "./mockData";
 
 // API 지연 시뮬레이션
 const delay = (ms = 500) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -6,45 +6,6 @@ const delay = (ms = 500) => new Promise((resolve) => setTimeout(resolve, ms));
 // Mock API 응답 생성
 const createResponse = (data) => {
   return Promise.resolve(data);
-};
-
-// Mock 인증 API
-export const mockAuthApi = {
-  login: async (credentials) => {
-    await delay();
-
-    if (
-      credentials.email === "admin@hotel.com" &&
-      credentials.password === "admin1234"
-    ) {
-      return createResponse({
-        token: "mock-jwt-token-" + Date.now(),
-        admin: mockAdminUser,
-      });
-    }
-
-    throw new Error("이메일 또는 비밀번호가 올바르지 않습니다.");
-  },
-
-  logout: async () => {
-    await delay(200);
-    return createResponse({ message: "Logged out successfully" });
-  },
-
-  getMyInfo: async () => {
-    await delay();
-    return createResponse(mockAdminUser);
-  },
-
-  changePassword: async (data) => {
-    await delay();
-    return createResponse({ message: "Password changed successfully" });
-  },
-
-  forgotPassword: async (email) => {
-    await delay();
-    return createResponse({ message: "Reset email sent" });
-  },
 };
 
 // Mock 호텔 API - 기본 골격만

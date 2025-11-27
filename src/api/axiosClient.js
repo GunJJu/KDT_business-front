@@ -11,7 +11,7 @@ const axiosClient = axios.create({
 // 요청 인터셉터
 axiosClient.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem("adminToken");
+    const token = localStorage.getItem("businessToken");
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -29,8 +29,8 @@ axiosClient.interceptors.response.use(
   },
   (error) => {
     if (error.response?.status === 401) {
-      localStorage.removeItem("adminToken");
-      window.location.href = "/admin/login";
+      localStorage.removeItem("businessToken");
+      window.location.href = "/";
     }
     return Promise.reject(error);
   }

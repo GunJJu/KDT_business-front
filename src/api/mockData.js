@@ -1,11 +1,4 @@
 // Mock 데이터 - 로그인 테스트용 최소 데이터
-export const mockAdminUser = {
-  id: 1,
-  name: "관리자",
-  email: "admin@hotel.com",
-  role: "admin",
-};
-
 export const mockBusinessUser = {
   id: 2,
   name: "홍길동",
