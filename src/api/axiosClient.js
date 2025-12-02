@@ -1,11 +1,16 @@
 import axios from "axios";
 
+// API 기본 URL 설정 (Nginx 프록시 사용)
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || "/api";
+
+// axios 인스턴스 생성
 const axiosClient = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || "http://localhost:8080/api",
+  baseURL: BASE_URL,
   timeout: 10000,
   headers: {
     "Content-Type": "application/json",
   },
+  withCredentials: true, // 쿠키 전송을 위한 설정
 });
 
 // 요청 인터셉터
