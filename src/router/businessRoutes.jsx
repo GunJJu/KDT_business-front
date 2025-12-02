@@ -1,6 +1,7 @@
 import { Navigate } from "react-router-dom";
 import BusinessLayout from "../components/layout/BusinessLayout";
 import BusinessLoginPage from "../pages/auth/BusinessLoginPage";
+import BusinessSignupPage from "../pages/auth/BusinessSignuppage";
 import BusinessDashboardPage from "../pages/business/BusinessDashboardPage";
 import BusinessHotelListPage from "../pages/business/BusinessHotelListPage";
 import BusinessHotelCreatePage from "../pages/business/BusinessHotelCreatePage";
@@ -22,6 +23,10 @@ const businessRoutes = [
   {
     path: "/business/login",
     element: <BusinessLoginPage />,
+  },
+  {
+    path: "/business/signup",
+    element: <BusinessSignupPage />,
   },
   {
     path: "/business",
