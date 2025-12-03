@@ -76,6 +76,19 @@ const BusinessLoginPage = () => {
           </button>
         </form>
 
+        <div className="auth-footer">
+          <p>
+            아직 계정이 없으신가요?{" "}
+            <button
+              type="button"
+              onClick={() => navigate("/business/signup")}
+              className="link-button"
+            >
+              회원가입
+            </button>
+          </p>
+        </div>
+
         {/* <div className="back-to-home">
           <button
             type="button"
