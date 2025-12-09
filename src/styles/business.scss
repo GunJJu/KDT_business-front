@@ -1303,6 +1303,10 @@
   font-weight: 500;
   cursor: pointer;
   transition: $transition-base;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
 
   &.btn-primary {
     background-color: $primary-color;
@@ -1400,25 +1404,81 @@
 
     .auth-form {
       .form-group {
-        margin-bottom: $spacing-lg;
+        margin-bottom: 2rem;
+        position: relative;
 
         label {
-          display: block;
-          margin-bottom: $spacing-sm;
-          font-weight: 500;
+          position: absolute;
+          top: -0.7rem;
+          left: 1rem;
+          padding: 0 0.5rem;
+          background-color: $bg-primary;
+          font-weight: 600;
+          font-size: $font-size-sm;
+          color: $text-primary;
+          z-index: 1;
+          pointer-events: none;
         }
 
         input {
           width: 100%;
-          padding: $spacing-md;
-          border: 1px solid $border-color;
+          padding: 1.2rem 1.4rem;
+          border: 1.5px solid $border-color;
           border-radius: $border-radius;
           background-color: $bg-primary;
           color: $text-primary;
+          font-size: $font-size-base;
+          transition: all 0.2s ease;
+
+          &::placeholder {
+            color: $text-muted;
+            font-size: $font-size-sm;
+          }
 
           &:focus {
             outline: none;
             border-color: $primary-color;
+            box-shadow: 0 0 0 3px rgba($primary-color, 0.1);
+
+            ~ label {
+              color: $primary-color;
+            }
+          }
+
+          &:disabled {
+            background-color: $bg-secondary;
+            cursor: not-allowed;
+            opacity: 0.6;
+          }
+        }
+
+        .password-input-wrapper {
+          position: relative;
+
+          input {
+            padding-right: 4rem;
+          }
+
+          .password-toggle {
+            position: absolute;
+            right: 1.2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: $text-secondary;
+            font-size: 1.8rem;
+            padding: 0.4rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.2s ease;
+            z-index: 2;
+
+            &:hover {
+              color: $primary-color;
+            }
           }
         }
       }

@@ -9,6 +9,8 @@ const BusinessLoginPage = () => {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(false);
   const { login } = useBusinessAuth();
   const navigate = useNavigate();
 
@@ -28,76 +30,101 @@ const BusinessLoginPage = () => {
   };
 
   return (
-    <div className="auth-page business-login-page">
-      <div className="auth-container">
-        <div className="auth-header">
-          <h1>사업자 로그인</h1>
-          <p>호텔 관리 시스템에 로그인하세요</p>
-        </div>
+    <div className="auth-layout-page">
+      <div className="auth-layout-container">
+        <div className="auth-layout-content">
+          {/* 왼쪽: 로그인 폼 */}
+          <div className="auth-layout-form-section">
+            <div className="common-form login-form">
+              <div className="form-header">
+                <h1 className="form-title">Login</h1>
+                <p className="form-subtitle">로그인해주세요</p>
+              </div>
 
-        {/* 개발용 샘플 계정 안내 */}
-        <div className="sample-account-info">
-          <p>📌 테스트 계정</p>
-          <p>이메일: business@hotel.com</p>
-          <p>비밀번호: business1234</p>
-        </div>
+              {/* 개발용 샘플 계정 안내 */}
+              <div className="sample-account-info">
+                <p>📌 테스트 계정</p>
+                <p>이메일: business@hotel.com</p>
+                <p>비밀번호: business1234</p>
+              </div>
 
-        {error && <ErrorMessage message={error} />}
+              {error && <ErrorMessage message={error} />}
 
-        <form onSubmit={handleSubmit} className="auth-form">
-          <div className="form-group">
-            <label htmlFor="email">이메일</label>
-            <input
-              type="email"
-              id="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="business@hotel.com"
-              required
-              disabled={loading}
-            />
+              <form onSubmit={handleSubmit} className="form-content">
+                <div className="form-group">
+                  <input
+                    type="email"
+                    id="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="business@hotel.com"
+                    required
+                    disabled={loading}
+                  />
+                  <label htmlFor="email">Email</label>
+                </div>
+
+                <div className="form-group">
+                  <div className="password-input-wrapper">
+                    <input
+                      type={showPassword ? "text" : "password"}
+                      id="password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="비밀번호를 입력하세요"
+                      required
+                      disabled={loading}
+                    />
+                    <label htmlFor="password">Password</label>
+                    <button
+                      type="button"
+                      className="password-toggle"
+                      onClick={() => setShowPassword(!showPassword)}
+                      aria-label={showPassword ? "비밀번호 숨기기" : "비밀번호 보기"}
+                    >
+                      {showPassword ? "👁️" : "👁️‍🗨️"}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="form-options">
+                  <label className="checkbox-wrapper">
+                    <input
+                      type="checkbox"
+                      checked={rememberMe}
+                      onChange={(e) => setRememberMe(e.target.checked)}
+                    />
+                    <span className="checkbox-label">비밀번호 기억하기</span>
+                  </label>
+                  <a href="#" className="forgot-password">Forgot Password</a>
+                </div>
+
+                <button type="submit" className="btn btn--primary btn--block" disabled={loading}>
+                  {loading ? "로그인 중..." : "Login"}
+                </button>
+
+                <div className="signup-link">
+                  <button
+                    type="button"
+                    onClick={() => navigate("/business/signup")}
+                    className="btn btn--accent btn--block"
+                  >
+                    회원가입
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
 
-          <div className="form-group">
-            <label htmlFor="password">비밀번호</label>
-            <input
-              type="password"
-              id="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="비밀번호를 입력하세요"
-              required
-              disabled={loading}
-            />
+          {/* 오른쪽: 이미지 */}
+          <div className="auth-layout-image-section">
+            <div className="login-image-section">
+              <div className="hotel-image-wrapper">
+                <div className="hotel-image-placeholder"></div>
+              </div>
+            </div>
           </div>
-
-          <button type="submit" className="btn btn-primary btn-block" disabled={loading}>
-            {loading ? "로그인 중..." : "로그인"}
-          </button>
-        </form>
-
-        <div className="auth-footer">
-          <p>
-            아직 계정이 없으신가요?{" "}
-            <button
-              type="button"
-              onClick={() => navigate("/business/signup")}
-              className="link-button"
-            >
-              회원가입
-            </button>
-          </p>
         </div>
-
-        {/* <div className="back-to-home">
-          <button
-            type="button"
-            onClick={() => navigate("/")}
-            className="back-link"
-          >
-            ← 첫화면으로 돌아가기
-          </button>
-        </div> */}
       </div>
     </div>
   );
