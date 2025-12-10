@@ -24,12 +24,20 @@ const BusinessProfilePage = () => {
                 <span>{businessInfo.businessNumber || "-"}</span>
               </div>
               <div className="detail-item">
-                <label>이름</label>
-                <span>{businessInfo.name}</span>
+                <label>대표자 이름</label>
+                <span>{businessInfo.name || businessInfo.ownerName || "-"}</span>
               </div>
               <div className="detail-item">
-                <label>이메일</label>
-                <span>{businessInfo.email}</span>
+                <label>사업자 이메일</label>
+                <span>{businessInfo.email || businessInfo.businessEmail || "-"}</span>
+              </div>
+              <div className="detail-item">
+                <label>사업자 연락처</label>
+                <span>{businessInfo.businessPhone || "-"}</span>
+              </div>
+              <div className="detail-item">
+                <label>사업장 주소</label>
+                <span>{businessInfo.businessAddress || "-"}</span>
               </div>
               <div className="detail-item">
                 <label>승인 상태</label>

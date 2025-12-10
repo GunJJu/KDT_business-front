@@ -1,5 +1,9 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import AuthFormHeader from "./AuthFormHeader";
+import AuthFormOptions from "./AuthFormOptions";
+import Input from "../common/Input";
+import ErrorMessage from "../common/ErrorMessage";
 
 const BusinessSignupForm = () => {
   const [formData, setFormData] = useState({
@@ -60,122 +64,93 @@ const BusinessSignupForm = () => {
 
   return (
     <div className="common-form signup-form">
-      <div className="form-header">
-        <button 
-          type="button" 
-          className="back-button" 
-          onClick={() => navigate("/")}
-        >
-          ← Back to login
-        </button>
-
-        <h1 className="form-title">Business Sign Up</h1>
-        <p className="form-subtitle">호텔 / 숙박업소 사업자 회원가입</p>
-      </div>
+      <AuthFormHeader
+        title="Business Sign Up"
+        subtitle="호텔 / 숙박업소 사업자 회원가입"
+        showBackButton={true}
+        onBack={() => navigate("/")}
+      />
 
       <form className="form-content" onSubmit={handleSubmit}>
-        {error && <div className="error-message">{error}</div>}
+        {error && <ErrorMessage message={error} />}
 
         {/* 1행: 사업자 등록번호 / 사업체명 */}
         <div className="form-row">
-          <div className="form-group">
-            <input
-              type="text"
-              name="businessNumber"
-              className="form-input"
-              placeholder="123-45-67890"
-              value={formData.businessNumber}
-              onChange={handleInputChange}
-              required
-            />
-            <label className="form-label">사업자 등록번호</label>
-          </div>
+          <Input
+            label="사업자 등록번호"
+            type="text"
+            name="businessNumber"
+            placeholder="123-45-67890"
+            value={formData.businessNumber}
+            onChange={handleInputChange}
+            required
+          />
 
-          <div className="form-group">
-            <input
-              type="text"
-              name="businessName"
-              className="form-input"
-              placeholder="서울 그랜드 호텔"
-              value={formData.businessName}
-              onChange={handleInputChange}
-              required
-            />
-            <label className="form-label">사업체명</label>
-          </div>
+          <Input
+            label="사업체명"
+            type="text"
+            name="businessName"
+            placeholder="서울 그랜드 호텔"
+            value={formData.businessName}
+            onChange={handleInputChange}
+            required
+          />
         </div>
 
         {/* 2행: 대표자 이름 / 사업자 이메일 */}
         <div className="form-row">
-          <div className="form-group">
-            <input
-              type="text"
-              name="ownerName"
-              className="form-input"
-              placeholder="홍길동"
-              value={formData.ownerName}
-              onChange={handleInputChange}
-              required
-            />
-            <label className="form-label">대표자 이름</label>
-          </div>
+          <Input
+            label="대표자 이름"
+            type="text"
+            name="ownerName"
+            placeholder="홍길동"
+            value={formData.ownerName}
+            onChange={handleInputChange}
+            required
+          />
 
-          <div className="form-group">
-            <input
-              type="email"
-              name="businessEmail"
-              className="form-input"
-              placeholder="hotel@example.com"
-              value={formData.businessEmail}
-              onChange={handleInputChange}
-              required
-            />
-            <label className="form-label">사업자 이메일</label>
-          </div>
+          <Input
+            label="사업자 이메일"
+            type="email"
+            name="businessEmail"
+            placeholder="hotel@example.com"
+            value={formData.businessEmail}
+            onChange={handleInputChange}
+            required
+          />
         </div>
 
         {/* 3행: 사업자 연락처 / 사업장 주소 */}
         <div className="form-row">
-          <div className="form-group">
-            <input
-              type="tel"
-              name="businessPhone"
-              className="form-input"
-              placeholder="02-1234-5678"
-              value={formData.businessPhone}
-              onChange={handleInputChange}
-              required
-            />
-            <label className="form-label">사업자 연락처</label>
-          </div>
+          <Input
+            label="사업자 연락처"
+            type="tel"
+            name="businessPhone"
+            placeholder="02-1234-5678"
+            value={formData.businessPhone}
+            onChange={handleInputChange}
+            required
+          />
 
-          <div className="form-group">
-            <input
-              type="text"
-              name="businessAddress"
-              className="form-input"
-              placeholder="서울특별시 강남구 테헤란로 123"
-              value={formData.businessAddress}
-              onChange={handleInputChange}
-              required
-            />
-            <label className="form-label">사업장 주소</label>
-          </div>
+          <Input
+            label="사업장 주소"
+            type="text"
+            name="businessAddress"
+            placeholder="서울특별시 강남구 테헤란로 123"
+            value={formData.businessAddress}
+            onChange={handleInputChange}
+            required
+          />
         </div>
 
         {/* 약관 */}
-        <div className="form-options">
-          <label className="checkbox-wrapper">
-            <input
-              type="checkbox"
-              name="agreeToTerms"
-              checked={formData.agreeToTerms}
-              onChange={handleInputChange}
-              required
-            />
-            <span className="checkbox-label">약관에 동의</span>
-          </label>
-        </div>
+        <AuthFormOptions
+          showCheckbox={true}
+          checkboxLabel="약관에 동의"
+          checkboxName="agreeToTerms"
+          checkboxChecked={formData.agreeToTerms}
+          onCheckboxChange={handleInputChange}
+        />
 
         {/* 제출 */}
         <button type="submit" className="btn btn--primary btn--block">
