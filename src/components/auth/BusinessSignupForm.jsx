@@ -1,9 +1,11 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { businessAuthApi } from "../../api/businessApi";
 import AuthFormHeader from "./AuthFormHeader";
 import AuthFormOptions from "./AuthFormOptions";
 import Input from "../common/Input";
 import ErrorMessage from "../common/ErrorMessage";
+import Loader from "../common/Loader";
 
 const BusinessSignupForm = () => {
   const [formData, setFormData] = useState({
@@ -13,10 +15,13 @@ const BusinessSignupForm = () => {
     businessEmail: "",
     businessPhone: "",
     businessAddress: "",
+    password: "",
+    passwordConfirm: "",
     agreeToTerms: false,
   });
 
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
   const handleInputChange = (e) => {
@@ -30,8 +35,9 @@ const BusinessSignupForm = () => {
     setError("");
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
 
     // 필수 필드 체크
     const requiredFields = [
@@ -41,6 +47,8 @@ const BusinessSignupForm = () => {
       "businessEmail",
       "businessPhone",
       "businessAddress",
+      "password",
+      "passwordConfirm",
     ];
 
     for (let key of requiredFields) {
@@ -50,16 +58,45 @@ const BusinessSignupForm = () => {
       }
     }
 
+    // 비밀번호 확인 검증
+    if (formData.password !== formData.passwordConfirm) {
+      setError("비밀번호가 일치하지 않습니다.");
+      return;
+    }
+
+    // 비밀번호 길이 검증
+    if (formData.password.length < 6) {
+      setError("비밀번호는 최소 6자 이상이어야 합니다.");
+      return;
+    }
+
     if (!formData.agreeToTerms) {
       setError("약관에 동의해주세요.");
       return;
     }
 
-    console.log("📦 Business Signup Data:", formData);
+    setLoading(true);
+    try {
+      const response = await businessAuthApi.applyBusiness({
+        email: formData.businessEmail,
+        password: formData.password,
+        name: formData.ownerName,
+        businessNumber: formData.businessNumber,
+        phone: formData.businessPhone,
+      });
 
-    // TODO: API 연결 후 실제 회원가입 처리
-    alert("회원가입이 완료되었습니다!");
-    navigate("/");
+      // 회원가입 성공 시 토큰 저장 (자동 로그인)
+      if (response.token) {
+        localStorage.setItem("business_token", response.token);
+      }
+
+      alert("회원가입이 완료되었습니다!");
+      navigate("/business/dashboard");
+    } catch (err) {
+      setError(err.message || "회원가입에 실패했습니다.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -130,6 +167,7 @@ const BusinessSignupForm = () => {
             value={formData.businessPhone}
             onChange={handleInputChange}
             required
+            disabled={loading}
           />
 
           <Input
@@ -140,6 +178,34 @@ const BusinessSignupForm = () => {
             value={formData.businessAddress}
             onChange={handleInputChange}
             required
+            disabled={loading}
+          />
+        </div>
+
+        {/* 4행: 비밀번호 / 비밀번호 확인 */}
+        <div className="form-row">
+          <Input
+            label="비밀번호"
+            type="password"
+            name="password"
+            placeholder="비밀번호를 입력하세요 (최소 6자)"
+            value={formData.password}
+            onChange={handleInputChange}
+            required
+            disabled={loading}
+            showPasswordToggle={true}
+          />
+
+          <Input
+            label="비밀번호 확인"
+            type="password"
+            name="passwordConfirm"
+            placeholder="비밀번호를 다시 입력하세요"
+            value={formData.passwordConfirm}
+            onChange={handleInputChange}
+            required
+            disabled={loading}
+            showPasswordToggle={true}
           />
         </div>
 
@@ -153,8 +219,12 @@ const BusinessSignupForm = () => {
         />
 
         {/* 제출 */}
-        <button type="submit" className="btn btn--primary btn--block">
-          사업자 회원가입
+        <button 
+          type="submit" 
+          className="btn btn--primary btn--block"
+          disabled={loading}
+        >
+          {loading ? "처리 중..." : "사업자 회원가입"}
         </button>
       </form>
     </div>

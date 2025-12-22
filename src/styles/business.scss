@@ -316,8 +316,13 @@
     box-shadow: $shadow-sm;
 
     h3 {
-      margin-top: 0;
-      margin-bottom: $spacing-lg;
+      font-size: $font-size-xl;
+      font-weight: 700;
+      color: $text-primary;
+      margin: 0 0 $spacing-lg 0;
+      margin-bottom: $spacing-2xl;
+      padding-bottom: $spacing-md;
+      border-bottom: 2px solid $border-color;
     }
 
     .simple-chart {
@@ -325,13 +330,19 @@
       align-items: flex-end;
       gap: $spacing-md;
       height: 200px;
+      justify-content: center; // 중앙 정렬
 
       .chart-bar-container {
-        flex: 1;
+        flex: 0 0 calc((100% - (5 * #{$spacing-md})) / 6); // 최대 6개 기준 고정 너비
+        max-width: calc((100% - (5 * #{$spacing-md})) / 6);
         display: flex;
         flex-direction: column;
         align-items: center;
         height: 100%;
+        
+        &.chart-bar-empty {
+          opacity: 0.3; // 빈 막대는 약간 투명하게
+        }
 
         .chart-bar-wrapper {
           flex: 1;
@@ -508,14 +519,36 @@
 
   .amenities-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
     gap: $spacing-md;
+    align-items: start;
 
     .checkbox-label {
       display: flex;
       align-items: center;
-      gap: $spacing-sm;
+      gap: $spacing-xs;
       cursor: pointer;
+      text-align: left;
+      justify-content: flex-start;
+
+      input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        min-width: 18px;
+        margin: 0;
+        padding: 0;
+        flex-shrink: 0;
+        cursor: pointer;
+      }
+
+      span {
+        flex: 1;
+        text-align: left;
+        line-height: 1.5;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
     }
   }
 

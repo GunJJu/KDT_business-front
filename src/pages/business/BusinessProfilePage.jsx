@@ -1,7 +1,9 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { useBusinessAuth } from "../../hooks/useBusinessAuth";
 
 const BusinessProfilePage = () => {
+  const navigate = useNavigate();
   const { businessInfo } = useBusinessAuth();
 
   return (
@@ -17,7 +19,7 @@ const BusinessProfilePage = () => {
             <div className="profile-details">
               <div className="detail-item">
                 <label>사업자명</label>
-                <span>{businessInfo.businessName || "-"}</span>
+                <span>{businessInfo.businessName || businessInfo.name || "-"}</span>
               </div>
               <div className="detail-item">
                 <label>사업자 등록번호</label>
@@ -25,15 +27,15 @@ const BusinessProfilePage = () => {
               </div>
               <div className="detail-item">
                 <label>대표자 이름</label>
-                <span>{businessInfo.name || businessInfo.ownerName || "-"}</span>
+                <span>{businessInfo.ownerName || businessInfo.name || "-"}</span>
               </div>
               <div className="detail-item">
                 <label>사업자 이메일</label>
-                <span>{businessInfo.email || businessInfo.businessEmail || "-"}</span>
+                <span>{businessInfo.businessEmail || businessInfo.email || "-"}</span>
               </div>
               <div className="detail-item">
                 <label>사업자 연락처</label>
-                <span>{businessInfo.businessPhone || "-"}</span>
+                <span>{businessInfo.businessPhone || businessInfo.phone || "-"}</span>
               </div>
               <div className="detail-item">
                 <label>사업장 주소</label>
@@ -45,6 +47,14 @@ const BusinessProfilePage = () => {
                   {businessInfo.isApproved ? "승인됨" : "승인 대기"}
                 </span>
               </div>
+            </div>
+            <div className="profile-actions">
+              <button
+                className="btn btn-primary"
+                onClick={() => navigate("/business/change-password")}
+              >
+                비밀번호 변경
+              </button>
             </div>
           </div>
         </div>

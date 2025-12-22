@@ -68,7 +68,13 @@ const BusinessHotelListPage = () => {
           {hotels.map((hotel) => (
             <div key={hotel._id} className="hotel-card">
               <div className="hotel-image">
-                <img src={hotel.mainImage || "/placeholder-hotel.jpg"} alt={hotel.name} />
+                <img 
+                  src={hotel.mainImage || "/placeholder-hotel.jpg"} 
+                  alt={hotel.name}
+                  onError={(e) => {
+                    e.target.src = "/placeholder-hotel.jpg";
+                  }}
+                />
                 <StatusBadge
                   status={hotel.isApproved ? "approved" : "pending"}
                   label={hotel.isApproved ? "승인됨" : "승인 대기"}
